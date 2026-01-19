@@ -1,0 +1,91 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+xvenv/
+.venv/
+ENV/
+env/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# OS files
+Thumbs.db
+# RAG storage and vector databases
+server/simple_rag_storage/
+server/cbeam_vector/
+server/knowledge_base/
+server/knowledge_base_translated/
+server/knowledge_base_backup/
+
+# Database files
+server/*.db
+server/*.duckdb
+server/*.duckdb.backup
+server/calendar.duckdb*
+
+# Vector and embedding files
+**/*_vectors.json
+**/*_embeddings.json
+**/knowledge_metadata.json
+
+# Corrupted backup files
+**/*.corrupted*
+
+# Claude Code local config
+.claude/
+
+# SSL certificates (generate locally)
+*.pem
+cert.pem
+key.pem
+
+# Duplicate server sounds (use client/public/sounds)
+server/sounds/

@@ -1,0 +1,20 @@
+python-dotenv
+fastapi[all]
+uvicorn
+flask
+flask-cors
+opencv-python>=4.12.0.88
+# MLX packages with compatibility patches applied
+mlx-lm==0.19.3
+mlx-audio
+pipecat-ai[openai,deepgram,rime,silero,mlx-whisper]>=0.0.76
+aiortc
+nltk
+pipecat_ai_small_webrtc_prebuilt
+pipecatcloud
+
+# Weather MCP server dependencies
+mcp>=1.2
+httpx>=0.27
+python-dateutil>=2.9
+

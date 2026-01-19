@@ -1,0 +1,78 @@
+services:
+  prometheus-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: prometheus-ai:latest
+    container_name: prometheus-ai
+
+    # Use host networking for WebRTC UDP traffic to work properly
+    # (ports directive is ignored with host networking - container binds directly to host ports)
+    network_mode: host
+
+    # AMD ROCm GPU access
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+    security_opt:
+      - seccomp=unconfined
+    cap_add:
+      - SYS_PTRACE
+    ipc: host
+    shm_size: '8gb'
+
+    environment:
+      # LLM Configuration - connects to host's Ollama (localhost works with network_mode: host)
+      - DEFAULT_LLM_PROVIDER=ollama
+      - OLLAMA_MODEL=gpt-oss:20b
+      - OLLAMA_BASE_URL=http://localhost:11434/v1
+      - EMBEDDING_BASE_URL=http://localhost:11434
+
+      # ROCm/GPU settings - enable GPU for Whisper STT
+      - HIP_VISIBLE_DEVICES=0
+      - HSA_OVERRIDE_GFX_VERSION=11.0.0
+
+      # Prometheus-specific ports (different from Cassandra to allow both to run)
+      - BOT_PORT=7861
+      - API_PORT=5002
+
+      # Python settings
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+
+    volumes:
+      # Persist the RAG vector database
+      - prometheus-data:/app/server/simple_rag_storage
+      # Persist conversation data
+      - prometheus-conversations:/app/server/data
+      # Mount EXTERNAL knowledge base from host - add files here without rebuilding!
+      # This is the primary knowledge base that can grow over time
+      - /home/prometheus/prometheus_knowledge_base:/app/server/knowledge_base
+      # Cache AI models (Whisper, Kokoro) to avoid re-downloading on rebuild
+      - prometheus-models:/root/.cache
+
+    restart: unless-stopped
+
+  # Optional: Run just the client with Vite dev server
+  prometheus-client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: prometheus-client
+    ports:
+      - "9003:9003"
+    environment:
+      - VITE_BOT_URL=ws://localhost:7861
+      - PORT=9003
+    depends_on:
+      - prometheus-ai
+    profiles:
+      - dev
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  prometheus-conversations:
+  prometheus-models:

@@ -915,26 +915,19 @@ async def run_bot(transport, session_id=None):
                 await asyncio.sleep(0.15)  # Small delay between lines
             logger.info("🤖 JARVIS initialization sequence sent to UI")
 
-            # Trigger JARVIS's introduction by sending an initial prompt through the LLM pipeline
-            async def queue_introduction():
-                try:
-                    await asyncio.sleep(1.0)  # Wait for pipeline to be ready
-                    intro_frame = TranscriptionFrame(text="Hello", user_id="user", timestamp="")
-                    logger.info("🎤 Queueing introduction trigger frame...")
-                    # Must include StartInterruptionFrame to activate pipeline processing
-                    # (same pattern as text input in on_client_message)
-                    await task.queue_frames([
-                        StartInterruptionFrame(),
-                        intro_frame,
-                    ])
-                    logger.info("✅ Introduction trigger frame queued successfully")
-                except Exception as intro_error:
-                    logger.error(f"Failed to queue introduction trigger: {intro_error}")
-
-            asyncio.create_task(queue_introduction())
+            # Queue introduction DIRECTLY - no fire-and-forget background task
+            # This matches the working pattern from server.py (line 302)
+            # The pipeline is already running by the time on_client_ready fires
+            intro_frame = TranscriptionFrame(text="Hello", user_id="user", timestamp="")
+            logger.info("🎤 Queueing introduction trigger frame...")
+            await task.queue_frames([
+                StartInterruptionFrame(),
+                intro_frame,
+            ])
+            logger.info("✅ Introduction trigger frame queued successfully")
 
         except Exception as e:
-            logger.error(f"Failed to set bot ready in client_ready: {e}")
+            logger.error(f"Failed in client_ready handler: {e}", exc_info=True)
 
     @rtvi.event_handler("on_client_message")
     async def on_client_message(rtvi, message):
